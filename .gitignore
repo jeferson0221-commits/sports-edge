@@ -1,0 +1,17 @@
+work/
+_site/
+state/
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store
+.env*
+# written by every run, saved on the "data" branch instead
+site/data/board.json
+site/data/why.json
+site/data/brief.json
+site/data/record.json
+site/data/status.json
+site/data/players_nba.json
+site/data/players_nfl.json
+site/data/rotations_nba.json

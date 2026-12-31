@@ -1,0 +1,84 @@
+# Every hour: collect the data, check it, save it, put the site online. No computer of yours and no AI is needed.
+name: Update
+on:
+  schedule:
+    - cron: "23 * * * *"          # GitHub can start this a few minutes late, or skip one when it is busy
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["history/**", "README.md"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  GIT_AUTHOR_NAME: Sports Edge updates
+  GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+  GIT_COMMITTER_NAME: Sports Edge updates
+  GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bring back the last good numbers
+        run: |
+          if git fetch --depth=1 origin data; then git checkout -q FETCH_HEAD -- site/data state && git reset -q; else echo "First run: nothing saved yet"; fi
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Name the download cache
+        id: day
+        run: echo "key=$(date -u +%Y%m%d)-$(( $(date -u +%-H) / 6 ))" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: work
+          key: work-${{ steps.day.outputs.key }}
+          restore-keys: work-
+      - name: New season check
+        id: season
+        run: python pipeline/retrain.py || echo "::warning::A league could not be retrained. It is tried again next hour."
+      - name: Collect, calculate, check
+        id: run
+        run: python pipeline/run.py
+      - name: Save the new numbers
+        run: |
+          # one commit that is replaced every hour, so the repository does not grow by the hour
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index"
+          git add -f state $(git check-ignore site/data/*.json)
+          c=$(git commit-tree "$(git write-tree)" -m "Numbers of $(date -u '+%Y-%m-%d %H:%M') UTC")
+          git push -q -f origin "$c:refs/heads/data"
+      - name: Keep the prediction log, once a day
+        run: |
+          # the public history of every prediction and result; it also keeps GitHub from pausing the schedule
+          d=$(date -u +%Y-%m-%d); [ "$(cat history/last-day.txt 2>/dev/null)" = "$d" ] && [ -z "$(git status --porcelain model site/data)" ] && exit 0
+          cp state/log.json history/log.json; echo "$d" > history/last-day.txt
+          git add history model site/data && git commit -q -m "Prediction log of $d" && { git push -q origin HEAD:main || echo "::warning::The daily log was not saved this time."; }
+      - uses: actions/configure-pages@v6
+        id: pages
+      - run: python tools/build_site.py "${{ steps.pages.outputs.base_url }}" _site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v5
+        id: deploy
+      - name: Open the live site and compare
+        run: python tools/check_live.py "${{ steps.deploy.outputs.page_url }}" _site
+      - name: Say so when updates keep failing
+        if: steps.run.outputs.good != 'yes'
+        run: |
+          python - <<'P'
+          import json, sys, datetime as d
+          s = json.load(open("site/data/status.json")); h = (d.datetime.now(d.timezone.utc) - d.datetime.fromisoformat(s["checked"].replace("Z", "+00:00"))).total_seconds() / 3600
+          print(f"::warning::{s.get('why')} Last good numbers are {h:.1f} hours old."); sys.exit(h > 6)
+          P
