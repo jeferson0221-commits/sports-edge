@@ -62,7 +62,7 @@ jobs:
         run: |
           # the public history of every prediction and result; it also keeps GitHub from pausing the schedule
           d=$(date -u +%Y-%m-%d); [ "$(cat history/last-day.txt 2>/dev/null)" = "$d" ] && [ -z "$(git status --porcelain model site/data)" ] && exit 0
-          cp state/log.json history/log.json; echo "$d" > history/last-day.txt
+          mkdir -p history; cp state/log.json history/log.json; echo "$d" > history/last-day.txt
           git add history model site/data && git commit -q -m "Prediction log of $d" && { git push -q origin HEAD:main || echo "::warning::The daily log was not saved this time."; }
       - uses: actions/configure-pages@v6
         id: pages
