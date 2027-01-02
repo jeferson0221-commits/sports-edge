@@ -1,0 +1,76 @@
+{
+"airports.csv": {
+"rows": 28421
+},
+"cbb_sched_2027.parquet": {
+"average_score": 83.22,
+"finished": 2971,
+"rows": 6155
+},
+"cbb_tbox_2027.parquet": {
+"rows": 5940
+},
+"cfb_sched_2026.csv": {
+"average_score": 31.3,
+"finished": 939,
+"rows": 946
+},
+"cfb_ti_2026.parquet": {
+"rows": 684
+},
+"fb_cfb_2026.parquet": {
+"rows": 10152
+},
+"fb_nfl_2026.parquet": {
+"rows": 2121
+},
+"games.csv": {
+"average_score": 23.52,
+"finished": 7517,
+"rows": 7548
+},
+"inj_nfl_players.csv": {
+"rows": 26514
+},
+"inj_nfl_rep_2026.csv": {
+"rows": 5592
+},
+"inj_nfl_rost_2026.csv": {
+"rows": 41899
+},
+"inj_nfl_snap_2025.csv": {
+"rows": 26613
+},
+"inj_nfl_snap_2026.csv": {
+"rows": 22501
+},
+"inj_nfl_stat_2026.csv": {
+"rows": 16675
+},
+"nba_pbox27.csv": {
+"rows": 13206
+},
+"nba_pbox_2027.parquet": {
+"rows": 13206
+},
+"nba_sched_2027.parquet": {
+"average_score": 113.02,
+"finished": 506,
+"rows": 1231
+},
+"nba_subs_2027.parquet": {
+"rows": 249317
+},
+"nba_tbox_2027.parquet": {
+"rows": 1012
+},
+"nfl_depth_qb.parquet": {
+"rows": 99
+},
+"nfl_teams.csv": {
+"rows": 36
+},
+"us_cities.csv": {
+"rows": 29880
+}
+}
